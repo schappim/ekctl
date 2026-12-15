@@ -513,7 +513,7 @@ struct AddReminder: ParsableCommand {
     @Option(name: .long, help: "The reminder title.")
     var title: String
 
-    @Option(name: .long, help: "Optional due date in \(DateParsing.acceptedFormats). A date without a time makes an all-day reminder.")
+    @Option(name: .long, help: "Optional due date in \(DateParsing.acceptedFormats). A date without a time makes a reminder with no time.")
     var due: String?
 
     @Option(name: .long, help: "Priority (0=none, 1=high, 5=medium, 9=low).")
@@ -704,7 +704,7 @@ struct UpdateReminder: ParsableCommand {
     @Option(name: .long, help: "New title.")
     var title: String?
 
-    @Option(name: .long, help: "New due date in \(DateParsing.acceptedFormats). A date without a time makes an all-day reminder.")
+    @Option(name: .long, help: "New due date in \(DateParsing.acceptedFormats). A date without a time makes a reminder with no time.")
     var due: String?
 
     @Option(name: .long, help: "New priority (0=none, 1=high, 5=medium, 9=low).")

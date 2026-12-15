@@ -960,7 +960,7 @@ ekctl add reminder --list personal --title "Call the dentist" --due "fri 5pm"
 
 Case doesn't matter, and `at` is optional filler.
 
-A bare day resolves to the **start** of that day. That's what `--from tomorrow` should mean, but it applies just as much to the other flags: `--start tomorrow` creates a midnight event. The exception is `--due` on reminders: a bare day (`--due 2026-12-16`, `--due tomorrow`, `--due fri`) makes an **all-day** reminder, stored with a date and no time, so Reminders alerts at your all-day alert time instead of at midnight. `list` and `get` print its `dueDate` as midnight and add `"dueDateOnly": true`. Add a time — `--start "tomorrow 9am"` — whenever you mean a point in the day rather than its beginning.
+A bare day resolves to the **start** of that day. That's what `--from tomorrow` should mean, but it applies just as much to the other flags: `--start tomorrow` creates a midnight event. The exception is `--due` on reminders: a bare day (`--due 2026-12-16`, `--due tomorrow`, `--due fri`) makes a reminder with **no time**, stored with a date only, so Reminders alerts at the notification time set in its settings instead of at midnight. `list` and `get` print its `dueDate` as midnight and add `"dueDateOnly": true`. Add a time — `--start "tomorrow 9am"` — whenever you mean a point in the day rather than its beginning.
 
 A bare number like `9` is **rejected**, not guessed — it could be 9am or the 9th, and being wrong there books a meeting three weeks out. Write `9am` or `09:00`. Months and years are not offset units for the same reason: `+3m` is unambiguously 3 minutes.
 

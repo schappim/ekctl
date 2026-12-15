@@ -1,7 +1,7 @@
 import XCTest
 import ekctlCore
 
-/// A bare day as a reminder due date is stored as an all-day reminder: year,
+/// A bare day as a reminder due date is stored as a reminder with no time: year,
 /// month and day only, no time zone. These cover the pure pieces, so nothing
 /// touches the real Reminders database.
 final class ReminderDueDateTests: XCTestCase {

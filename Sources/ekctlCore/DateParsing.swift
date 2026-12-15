@@ -28,7 +28,7 @@ public enum DateParsing {
     /// True when `string` names a day and nothing else: `2026-12-16`, `today`,
     /// `tomorrow`, `fri`, `next fri`, `next week`. Offsets, clock times and
     /// full timestamps are not date-only. Used for reminder due dates, where a
-    /// bare day is stored as an all-day reminder rather than as midnight.
+    /// bare day is stored as a reminder with no time rather than as midnight.
     public static func isDateOnly(_ string: String, calendar: Calendar = .current) -> Bool {
         let tokens = string
             .lowercased()

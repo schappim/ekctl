@@ -1301,8 +1301,8 @@ public class EventKitManager {
     /// The `dueDateComponents` stored for a reminder due at `dueDate`.
     ///
     /// A date-only due date carries year, month and day and nothing else, no
-    /// time zone included. That is how Reminders.app stores an all-day
-    /// reminder, and it alerts at the user's all-day alert time instead of at
+    /// time zone included. That is how Reminders.app stores a reminder
+    /// with no time, and it alerts at the notification time set in Reminders instead of at
     /// midnight.
     ///
     /// A timed due date carries the time and an explicit time zone, so it is
@@ -1641,7 +1641,7 @@ public class EventKitManager {
             let dueDate = Calendar.current.date(from: dueDateComponents)
         {
             dict["dueDate"] = formatter.string(from: dueDate)
-            // An all-day reminder prints as midnight; this tells it apart from
+            // A reminder with no time prints as midnight; this tells it apart from
             // one due at 00:00.
             dict["dueDateOnly"] = dueDateComponents.hour == nil
         } else {
