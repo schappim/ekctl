@@ -513,7 +513,7 @@ struct AddReminder: ParsableCommand {
     @Option(name: .long, help: "The reminder title.")
     var title: String
 
-    @Option(name: .long, help: "Optional due date in \(DateParsing.acceptedFormats).")
+    @Option(name: .long, help: "Optional due date in \(DateParsing.acceptedFormats). A date without a time makes an all-day reminder.")
     var due: String?
 
     @Option(name: .long, help: "Priority (0=none, 1=high, 5=medium, 9=low).")
@@ -530,6 +530,7 @@ struct AddReminder: ParsableCommand {
         if let due = due {
             dueDate = try parseDateOption(due, flag: "--due", format: outputFormat.format)
         }
+        let dueDateOnly = due.map { DateParsing.isDateOnly($0) } ?? false
 
         // Parse priority: require an integer when provided, else error
         var priorityInt: Int = 0
@@ -553,6 +554,7 @@ struct AddReminder: ParsableCommand {
             listID: listID,
             title: title,
             dueDate: dueDate,
+            dueDateOnly: dueDateOnly,
             priority: priorityInt,
             notes: notes
         )
@@ -702,7 +704,7 @@ struct UpdateReminder: ParsableCommand {
     @Option(name: .long, help: "New title.")
     var title: String?
 
-    @Option(name: .long, help: "New due date in \(DateParsing.acceptedFormats).")
+    @Option(name: .long, help: "New due date in \(DateParsing.acceptedFormats). A date without a time makes an all-day reminder.")
     var due: String?
 
     @Option(name: .long, help: "New priority (0=none, 1=high, 5=medium, 9=low).")
@@ -722,6 +724,7 @@ struct UpdateReminder: ParsableCommand {
         if let due = due {
             dueDate = try parseDateOption(due, flag: "--due", format: outputFormat.format)
         }
+        let dueDateOnly = due.map { DateParsing.isDateOnly($0) } ?? false
 
         var priorityInt: Int?
         if let priority = priority {
@@ -741,6 +744,7 @@ struct UpdateReminder: ParsableCommand {
             reminderID: reminderID,
             title: title,
             dueDate: dueDate,
+            dueDateOnly: dueDateOnly,
             priority: priorityInt,
             notes: notes,
             completed: completed

@@ -1298,11 +1298,35 @@ public class EventKitManager {
         return JSONOutput.success(["reminder": reminderToDict(reminder)])
     }
 
+    /// The `dueDateComponents` stored for a reminder due at `dueDate`.
+    ///
+    /// A date-only due date carries year, month and day and nothing else, no
+    /// time zone included. That is how Reminders.app stores an all-day
+    /// reminder, and it alerts at the user's all-day alert time instead of at
+    /// midnight.
+    ///
+    /// A timed due date carries the time and an explicit time zone, so it is
+    /// stored zoned, not floating. A floating dueDateComponents (timeZone ==
+    /// nil) is rendered shifted by the host's UTC offset on iCloud Web, while
+    /// native EventKit clients treat it as local time.
+    public static func reminderDueComponents(
+        for dueDate: Date, dateOnly: Bool, calendar: Calendar = .current
+    ) -> DateComponents {
+        if dateOnly {
+            return calendar.dateComponents([.year, .month, .day], from: dueDate)
+        }
+        var components = calendar.dateComponents(
+            [.year, .month, .day, .hour, .minute, .second], from: dueDate)
+        components.timeZone = calendar.timeZone
+        return components
+    }
+
     /// Creates a new reminder
     public func addReminder(
         listID: String,
         title: String,
         dueDate: Date?,
+        dueDateOnly: Bool = false,
         priority: Int,
         notes: String?
     ) -> JSONOutput {
@@ -1322,16 +1346,8 @@ public class EventKitManager {
         reminder.notes = notes
 
         if let dueDate = dueDate {
-            var dueComponents = Calendar.current.dateComponents(
-                [.year, .month, .day, .hour, .minute, .second],
-                from: dueDate
-            )
-            // Attach an explicit time zone so the due date is stored zoned, not
-            // floating. A floating dueDateComponents (timeZone == nil) is rendered
-            // shifted by the host's UTC offset on iCloud Web, while native EventKit
-            // clients treat it as local time.
-            dueComponents.timeZone = TimeZone.current
-            reminder.dueDateComponents = dueComponents
+            reminder.dueDateComponents = Self.reminderDueComponents(
+                for: dueDate, dateOnly: dueDateOnly)
         }
 
         do {
@@ -1351,6 +1367,7 @@ public class EventKitManager {
         reminderID: String,
         title: String?,
         dueDate: Date?,
+        dueDateOnly: Bool = false,
         priority: Int?,
         notes: String?,
         completed: Bool?
@@ -1368,14 +1385,8 @@ public class EventKitManager {
             reminder.completionDate = completed ? Date() : nil
         }
         if let dueDate = dueDate {
-            var dueComponents = Calendar.current.dateComponents(
-                [.year, .month, .day, .hour, .minute, .second],
-                from: dueDate
-            )
-            // Attach an explicit time zone so the due date is stored zoned, not
-            // floating (see addReminder for full explanation).
-            dueComponents.timeZone = TimeZone.current
-            reminder.dueDateComponents = dueComponents
+            reminder.dueDateComponents = Self.reminderDueComponents(
+                for: dueDate, dateOnly: dueDateOnly)
         }
 
         do {
@@ -1630,6 +1641,9 @@ public class EventKitManager {
             let dueDate = Calendar.current.date(from: dueDateComponents)
         {
             dict["dueDate"] = formatter.string(from: dueDate)
+            // An all-day reminder prints as midnight; this tells it apart from
+            // one due at 00:00.
+            dict["dueDateOnly"] = dueDateComponents.hour == nil
         } else {
             dict["dueDate"] = NSNull()
         }

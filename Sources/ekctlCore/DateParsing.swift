@@ -25,6 +25,20 @@ public enum DateParsing {
         parse(string, now: Date(), calendar: .current)
     }
 
+    /// True when `string` names a day and nothing else: `2026-12-16`, `today`,
+    /// `tomorrow`, `fri`, `next fri`, `next week`. Offsets, clock times and
+    /// full timestamps are not date-only. Used for reminder due dates, where a
+    /// bare day is stored as an all-day reminder rather than as midnight.
+    public static func isDateOnly(_ string: String, calendar: Calendar = .current) -> Bool {
+        let tokens = string
+            .lowercased()
+            .split(whereSeparator: { $0 == " " || $0 == "\t" })
+            .map(String.init)
+            .filter { $0 != "at" }
+        guard !tokens.isEmpty else { return false }
+        return RelativeDates.day(tokens, now: Date(), calendar: calendar) != nil
+    }
+
     /// Testable form: `now` and `calendar` anchor the shorthand grammar (see
     /// `RelativeDates`) so it can be pinned to a fixed instant and zone, and
     /// `calendar`'s time zone is the one offset-less ISO input is read in.
